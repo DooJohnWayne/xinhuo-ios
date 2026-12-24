@@ -1,0 +1,44 @@
+exit=0
+--- stderr ---
+
+--- stdout ---
+PASS  8-bit bpm 72
+PASS  sensor contact true
+PASS  no RR when flag not set
+PASS  8-bit bpm 65
+PASS  sensor contact false
+PASS  lower bound 20 accepted
+PASS  sensor contact nil
+PASS  upper bound 250 accepted
+PASS  16-bit bpm 180 little endian
+PASS  16-bit out-of-range (300) returns nil
+PASS  bpm with energy + RR
+PASS  two complete RR intervals
+PASS  RR 1024 raw -> 1000 ms
+PASS  RR 512 raw -> 500 ms
+PASS  16-bit bpm with energy offset skipped
+PASS  empty data -> nil
+PASS  missing bpm byte -> nil
+PASS  truncated 16-bit -> nil
+PASS  bpm 0 rejected
+PASS  bpm 19 rejected
+PASS  bpm 251 rejected
+PASS  payload bpm
+PASS  payload ts
+PASS  payload device
+PASS  payload source
+PASS  blank device omitted
+PASS  payload bpm without device
+PASS  full URL unchanged
+PASS  trim spaces
+PASS  append /hr to bare host
+PASS  append /hr to root path
+PASS  add http scheme
+PASS  add scheme and keep path
+PASS  https custom path kept
+PASS  empty URL -> nil
+PASS  non-http scheme rejected
+PASS  missing host rejected
+PASS  invalid host rejected
+
+ALL LOGIC TESTS PASSED

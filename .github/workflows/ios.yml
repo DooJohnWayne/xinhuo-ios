@@ -1,0 +1,78 @@
+name: iOS Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  logic-tests:
+    name: Logic tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run pure Swift tests
+        run: |
+          set -euo pipefail
+          swift --version
+          xcrun swiftc -O BandHeart/HeartLogic.swift BandHeartTests/main.swift -o logic_tests
+          ./logic_tests
+
+  build-ipa:
+    name: Build unsigned IPA
+    needs: logic-tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: |
+          set -euo pipefail
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          brew install xcodegen
+      - name: Generate Xcode project
+        run: |
+          set -euo pipefail
+          xcodegen generate
+          xcodebuild -list -project BandHeart.xcodeproj
+      - name: Build for device (unsigned)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project BandHeart.xcodeproj \
+            -scheme BandHeart \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build | tee build.log
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphoneos/BandHeart.app"
+          test -d "$APP"
+          plutil -p "$APP/Info.plist" | head -40
+          rm -rf Payload BandHeart-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/BandHeart.app
+          zip -qry BandHeart-unsigned.ipa Payload
+          ls -lh BandHeart-unsigned.ipa
+          unzip -l BandHeart-unsigned.ipa | head -20
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BandHeart-unsigned-ipa
+          path: BandHeart-unsigned.ipa
+          if-no-files-found: error

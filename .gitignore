@@ -1,0 +1,11 @@
+# build / local output
+build/
+out/
+Payload/
+*.xcodeproj
+*.xcworkspace
+*.ipa
+*.log
+
+# macOS
+.DS_Store

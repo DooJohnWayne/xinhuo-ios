@@ -1,0 +1,47 @@
+name: BandHeart
+options:
+  bundleIdPrefix: com.bandheart
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    ENABLE_BITCODE: NO
+
+targets:
+  BandHeart:
+    type: application
+    platform: iOS
+    sources:
+      - path: BandHeart
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        PRODUCT_NAME: BandHeart
+        PRODUCT_BUNDLE_IDENTIFIER: com.bandheart.bridge
+        INFOPLIST_FILE: BandHeart/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        SUPPORTS_MACCATALYST: NO
+        ENABLE_PREVIEWS: NO
+
+schemes:
+  BandHeart:
+    build:
+      targets:
+        BandHeart: all
+    run:
+      config: Debug
+    archive:
+      config: Release
