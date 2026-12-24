@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner label"
+        required: false
+        default: "macos-latest"
 
 permissions:
   contents: read
@@ -24,7 +29,7 @@ jobs:
   build-ipa:
     name: Build unsigned IPA
     needs: logic-tests
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
