@@ -1,0 +1,37 @@
+version: '{build}'
+image: macos-sequoia
+clone_depth: 1
+environment:
+  IPA_NAME: BandHeart-unsigned.ipa
+
+install:
+  - sh: |
+      brew install xcodegen
+      xcodegen --version
+
+build_script:
+  - sh: |
+      set -e
+      xcodebuild -version
+      xcodebuild -showsdks | grep -i iphoneos || true
+  - sh: |
+      set -e
+      xcodegen generate
+      xcodebuild -project BandHeart.xcodeproj -scheme BandHeart -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" build | tee build.log
+  - sh: |
+      set -e
+      APP="build/Build/Products/Release-iphoneos/BandHeart.app"
+      test -d "$APP"
+      plutil -p "$APP/Info.plist" | head -30
+      rm -rf Payload
+      mkdir -p Payload
+      cp -R "$APP" Payload/BandHeart.app
+      zip -qry BandHeart-unsigned.ipa Payload
+      ls -lh BandHeart-unsigned.ipa
+      shasum -a 256 BandHeart-unsigned.ipa
+
+artifacts:
+  - path: BandHeart-unsigned.ipa
+    name: BandHeart-unsigned.ipa
+  - path: build.log
+    name: build.log
