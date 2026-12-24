@@ -18,7 +18,7 @@ jobs:
         run: |
           set -euo pipefail
           swift --version
-          xcrun swiftc -O BandHeart/HeartLogic.swift BandHeartTests/main.swift -o logic_tests
+          swiftc -O BandHeart/HeartLogic.swift BandHeartTests/main.swift -o logic_tests
           ./logic_tests
 
   build-ipa:
