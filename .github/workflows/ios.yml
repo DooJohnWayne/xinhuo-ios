@@ -11,7 +11,7 @@ permissions:
 jobs:
   logic-tests:
     name: Logic tests
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Compile and run pure Swift tests
