@@ -1,0 +1,54 @@
+workflows:
+  ios-unsigned:
+    name: XinHuo iOS unsigned IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      # Different Xcode versions are served from different machine pools.
+      # 26.3 has had spare capacity even while "latest" pools are congested.
+      xcode: 26.3
+      vars:
+        XCODE_PROJECT: "BandHeart.xcodeproj"
+        XCODE_SCHEME: "BandHeart"
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          set -euo pipefail
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen --version
+      - name: Generate Xcode project
+        script: |
+          set -euo pipefail
+          xcodegen generate
+          xcodebuild -list -project "$XCODE_PROJECT"
+      - name: Build for device (unsigned)
+        script: |
+          set -euo pipefail
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build
+      - name: Package unsigned IPA
+        script: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphoneos/BandHeart.app"
+          test -d "$APP"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
+          rm -rf Payload BandHeart-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/BandHeart.app
+          zip -qry BandHeart-unsigned.ipa Payload
+          ls -lh BandHeart-unsigned.ipa
+          unzip -l BandHeart-unsigned.ipa | head -20
+    artifacts:
+      - BandHeart-unsigned.ipa
